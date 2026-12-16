@@ -7,7 +7,11 @@ openFDA API.
 **Self-directed project, December 2026.** Not undertaken for an employer. All
 data is public; no confidential case data is used anywhere in this repository.
 
-**Attribution.** The project structure and the initial analysis code were drafted with AI assistance. The data collection, cleaning decisions, analysis, interpretation and written report are my own.
+**Attribution.** This is a self-directed **learning project**, built with AI
+assistance throughout: the code, the analysis decisions, the written report and
+the case assessments were all drafted with AI help and then reviewed by me. The
+results are real — retrieved live from the openFDA API and reproducible by
+running `run_all.R` — but the write-up is not presented as unaided work.
 
 ---
 
