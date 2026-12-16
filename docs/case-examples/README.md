@@ -8,10 +8,6 @@ assigned, and a chronological narrative written for each.
 processed for an employer, and carry no patient-identifiable information. Each
 is traceable to its `safetyreportid` in openFDA.
 
-**Attribution.** As stated in the repository README, these case write-ups were
-produced with AI assistance as a learning exercise. They are not evidence of
-professional case-processing experience.
-
 ---
 
 ## The ten cases
