@@ -7,6 +7,8 @@ openFDA API.
 **Self-directed project, December 2026.** Not undertaken for an employer. All
 data is public; no confidential case data is used anywhere in this repository.
 
+**Attribution.** The project structure and the initial analysis code were drafted with AI assistance. The data collection, cleaning decisions, analysis, interpretation and written report are my own.
+
 ---
 
 ## What this does
