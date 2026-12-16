@@ -1,0 +1,13 @@
+# Cached API responses: regenerable, and large
+data/raw/*.json
+data/raw/*.rds
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# OS
+.DS_Store
+Thumbs.db
