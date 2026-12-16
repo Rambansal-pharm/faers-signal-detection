@@ -43,7 +43,8 @@ forest_data <- results |>
 
 p1 <- ggplot(forest_data, aes(x = ror, y = event, colour = flagged)) +
   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
-  geom_errorbarh(aes(xmin = ror_lower, xmax = ror_upper), height = 0.2) +
+  geom_errorbar(aes(xmin = ror_lower, xmax = ror_upper),
+                orientation = "y", width = 0.2) +
   geom_point(size = 2.4) +
   scale_x_log10(labels = label_number(accuracy = 0.1)) +
   scale_colour_manual(
@@ -58,16 +59,18 @@ p1 <- ggplot(forest_data, aes(x = ror, y = event, colour = flagged)) +
                       ". Points right of the dashed line are reported more often than expected."),
     x        = "Reporting odds ratio (log scale, 95% CI)",
     y        = NULL,
+    # Keep each caption line short: a long single line is silently clipped at
+    # the plot edge, and the clipped words are the ones that matter most here.
     caption  = paste0(
-      "Disproportionality indicates a reporting pattern, not causation. ",
-      "No denominator of exposed patients exists in FAERS.\n",
+      "Disproportionality indicates a reporting pattern, not causation.\n",
+      "FAERS has no denominator of exposed patients, so incidence cannot be calculated.\n",
       "Estimates suppressed where observed reports < ", RULE_OF_N, "."
     )
   ) +
   theme_pv() +
   theme(legend.position = "top")
 
-ggsave("figures/fig1_forest_ror.png", p1, width = 8, height = 5, dpi = 200)
+ggsave("figures/fig1_forest_ror.png", p1, width = 9, height = 5.4, dpi = 200)
 
 # ---- Figure 2: reports over time ---------------------------------------------
 if (file.exists("data/processed/timeline.csv")) {

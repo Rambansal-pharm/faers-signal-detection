@@ -35,7 +35,7 @@ DRUG_FIELD <- "patient.drug.openfda.generic_name"
 # expect to show no signal. A method that flags everything is worth nothing.
 EVENTS_OF_INTEREST <- c(
   "GASTROOESOPHAGEAL REFLUX DISEASE",  # plausible, GI class effect
-  "GASTRIC EMPTYING DISORDER",         # the signal of interest
+  "GASTROPARESIS",                     # the signal of interest
   "VOMITING",                          # strongly expected, positive control
   "NAUSEA",                            # strongly expected, positive control
   "PANCREATITIS",                      # labelled, worth checking

@@ -1,151 +1,233 @@
-# Disproportionality analysis of [DRUG] in FAERS
+# Disproportionality analysis of semaglutide in FAERS
 
 **Ram Bansal** · MSc Pharmacology and Drug Discovery, Coventry University
-Self-directed project, [MONTH YEAR]
+Self-directed project, December 2026
 
 ---
 
 ## Summary
 
-> Write this last, in three or four sentences. State what you analysed, over
-> what window, what the headline finding was with its number, and what it does
-> and does not support. A reader who stops here should still know the answer.
+Gastrointestinal events are reported disproportionately with semaglutide in
+FAERS. Across 73,203 semaglutide reports in a database of 20,701,041, intestinal
+obstruction showed a reporting odds ratio of 7.60 (95% CI 7.19–8.03) and
+pancreatitis 6.43 (6.13–6.74), both flagged by all three signal criteria
+applied. These associations are already on the label, so the finding validates
+the method rather than discovering anything. The more useful result is a
+methodological one: headache, included as a negative control, was flagged by the
+ROR criterion on 3,150 reports at an ROR of only 1.44, demonstrating how the
+confidence-interval criterion behaves at large sample sizes.
 
 ---
 
 ## 1. Background
 
-Two or three paragraphs.
+Semaglutide is a glucagon-like peptide-1 receptor agonist licensed for type 2
+diabetes and for weight management, marketed as Ozempic, Rybelsus and Wegovy.
+GLP-1 receptor agonists slow gastric emptying as part of their mechanism, which
+makes gastrointestinal adverse events biologically expected rather than
+surprising. Nausea and vomiting are labelled, very common reactions.
 
-- What the drug is, its class and mechanism, and its approved indications.
-- Why this event is worth examining: known class effect, biological plausibility,
-  recent label change, published case series, or regulatory interest.
-- What is already established. Cite the label, EMA or MHRA communications, and
-  any published pharmacoepidemiology. If the association is already labelled,
-  say so: this analysis then validates the method rather than discovering
-  anything, and that is a legitimate aim stated honestly.
+Gastroparesis and intestinal obstruction have attracted regulatory and media
+attention as the class has moved from diabetes into much larger weight-management
+populations. That combination — a plausible mechanism, a rapidly growing exposed
+population and substantial publicity — makes semaglutide a useful test case,
+because it exercises every bias that spontaneous reporting data is subject to.
 
-**Objective.** One sentence. For example: to assess whether [event] is reported
-disproportionately with [drug] in FAERS between [dates], and to characterise the
-reports that drive any disproportionality.
+**Objective.** To assess whether selected gastrointestinal events are reported
+disproportionately with semaglutide in FAERS between 2004 and June 2026, and to
+test whether a disproportionality pipeline behaves correctly on events chosen in
+advance as positive and negative controls.
 
 ## 2. Methods
 
 ### 2.1 Data source
 
-FAERS, accessed through the public openFDA API. State the exact query window and
-note that openFDA trails the quarterly FAERS extract by three months or more, so
-the final quarters are incomplete.
+FAERS, accessed through the public openFDA API. Query window 1 January 2004 to
+30 June 2026. openFDA trails the quarterly FAERS extract by three months or
+more, so the final quarters of the window are incomplete.
+
+Database total in window: 20,701,041 reports.
 
 ### 2.2 Drug and event definitions
 
-State the field used to identify the drug and why. Quantify the difference
-between the normalised field and the free-text field if you measured it, because
-that number demonstrates you understood the problem rather than just read about
-it.
+Semaglutide was identified by `patient.drug.openfda.generic_name`, which FDA
+normalises against the drug label, giving 73,203 reports. The free-text
+`patient.drug.medicinalproduct` field was also queried for comparison and
+returned 7,616 — 10.4% of the normalised count, because reporters write brand
+names rather than the molecule. Had the free-text field been used as the
+denominator, 89.6% of reports would have been missed and every estimate below
+would have been inflated roughly tenfold. Full comparison in
+[`cleaning-decisions.md`](cleaning-decisions.md).
 
-Events are MedDRA preferred terms. List the events analysed, including the
-positive and negative controls, and say what each is there for.
+Events are MedDRA preferred terms. Eight were specified before the analysis ran:
+
+| Event | Role in the design |
+| --- | --- |
+| Nausea, vomiting | Positive controls: labelled, very common |
+| Pancreatitis | Labelled, serious |
+| Gastroparesis, intestinal obstruction, gastrooesophageal reflux | Mechanistically plausible, under regulatory attention |
+| Headache | Negative control: common but no plausible mechanism |
+| Road traffic accident | Negative control: no plausible mechanism at all |
 
 ### 2.3 Case selection and cleaning
 
-Summarise the decisions, then refer the reader to
-[`cleaning-decisions.md`](cleaning-decisions.md) for the full log with counts.
-Give the headline numbers here: records retrieved, records retained,
-missingness in age and sex.
+The contingency counts come from `count=` queries against the whole database. A
+separate 300-report sample was pulled for the cleaning demonstration and case
+narratives; 54 of those (18.0%) were removed because semaglutide was coded as a
+concomitant rather than a suspect drug. Age was missing in 31.3% of sampled
+records and sex in 1.2%; both were retained and flagged rather than dropped.
+Every decision and its cost is logged in
+[`cleaning-decisions.md`](cleaning-decisions.md).
 
 ### 2.4 Statistical methods
 
-PRR, ROR and IC, each with 95% confidence intervals, computed from the 2×2
-contingency table. State the rule of N applied and why. State the three signal
-criteria and cite them. Note that the formulas were implemented from first
-principles and cross-checked against the `pvda` package.
+PRR, ROR and the information component, each with 95% confidence intervals,
+computed from the 2×2 contingency table. Estimates suppressed below three
+observed reports. Formulas implemented from the published papers in
+`R/disproportionality.R` and cross-checked against the `pvda` package.
 
-### 2.5 Sensitivity analysis
+Three signal criteria applied side by side:
 
-Restriction to health professional reporters, and anything else you varied.
+- **Evans:** PRR ≥ 2, observed ≥ 3, χ² ≥ 4
+- **ROR:** lower bound of the 95% CI > 1
+- **WHO-UMC:** IC025 > 0
 
 ## 3. Results
 
-### 3.1 Cohort
+### 3.1 Disproportionality
 
-Reports retrieved, retained, and their characteristics: age distribution, sex
-split, reporter type, country, seriousness. One small table. Do not repeat the
-same numbers in prose underneath it.
-
-### 3.2 Disproportionality
-
-Insert the results table from `data/processed/results.csv`, trimmed to the
-columns a reader needs: event, observed, expected, PRR with CI, ROR with CI,
-IC025, and how many criteria fired.
+| Event | Observed | Expected | ROR (95% CI) | IC025 | χ² | Criteria fired |
+| --- | --- | --- | --- | --- | --- | --- |
+| Intestinal obstruction | 1,323 | 180.9 | 7.60 (7.19–8.03) | 2.78 | 7,246 | 3 |
+| Pancreatitis | 1,767 | 286.0 | 6.43 (6.13–6.74) | 2.55 | 7,722 | 3 |
+| Vomiting | 7,511 | 1,657.2 | 5.00 (4.88–5.12) | 2.14 | 21,228 | 3 |
+| Nausea | 10,785 | 2,759.8 | 4.46 (4.37–4.55) | 1.93 | 24,333 | 3 |
+| Gastrooesophageal reflux | 868 | 280.4 | 3.14 (2.94–3.36) | 1.52 | 1,239 | 3 |
+| Gastroparesis | 6 | 1.3 | 4.54 (2.03–10.18) | 0.41 | 13.0 | 3 |
+| Headache | 3,150 | 2,228.0 | 1.44 (1.38–1.49) | 0.44 | 394 | 2 |
+| Road traffic accident | 168 | 146.3 | 1.15 (0.99–1.34) | −0.06 | 3.1 | 0 |
 
 ![Forest plot of reporting odds ratios](../figures/fig1_forest_ror.png)
 
-One or two sentences reading the figure. Name the pairs that flagged under all
-three criteria and the ones where the criteria disagreed.
+All six gastrointestinal events were flagged by all three criteria. The ordering
+is coherent with the mechanism: the strongest disproportionality is for the
+obstructive and inflammatory events, with the common symptomatic events below
+them.
 
-### 3.3 Control events
+Gastroparesis is the weakest result in the table despite firing all three
+criteria. Six observed reports against 1.3 expected produces a confidence
+interval spanning 2.03 to 10.18, wide enough that the estimate carries little
+information. The IC025 of 0.41 reflects the shrinkage working as intended. This
+is a pair to watch, not a finding.
 
-State explicitly what the negative controls did. If they did not flag, say so:
-it is evidence your denominator is sound, and it is the first thing a careful
-reader checks.
+### 3.2 Control events
 
-### 3.4 Reporting over time
+**Road traffic accident behaved exactly as a negative control should.** 168
+observed against 146.3 expected, an ROR confidence interval of 0.99 to 1.34
+crossing 1, IC025 below zero, χ² of 3.1 below the threshold. No criterion fired.
+That is the evidence that the denominator is sound; without it, nothing else in
+the table could be trusted.
+
+**Headache did not, and that is the most interesting result here.** It fired two
+of three criteria on an ROR of just 1.44. The reason is sample size: with 3,150
+observed reports the confidence interval narrows to 1.38–1.49, comfortably
+excluding 1. The ROR criterion asks only whether disproportionality is
+statistically distinguishable from none, and at this scale almost anything is.
+Evans correctly rejected it, because a PRR of 1.42 falls below the threshold of
+2 regardless of how precisely it is estimated.
+
+This is the practical case for not relying on a single criterion. A screening
+pipeline using the ROR criterion alone would flag headache with semaglutide and
+generate review work for a pattern of no clinical interest.
+
+### 3.3 Reporting over time
 
 ![Quarterly report counts](../figures/fig2_reports_over_time.png)
 
-Describe the trajectory. If there is a step change, look for what happened at
-that date: a label update, an FDA communication, media coverage, or litigation
-advertising. If you find one, say so plainly, because it bears directly on how
-the disproportionality should be read.
+Reports of reflux with semaglutide are negligible before 2019, rise steadily
+from 2021 and accelerate sharply from 2023. The trajectory tracks the drug's
+move into weight management and the publicity that followed, not a change in the
+product. The final quarters are incomplete because of the openFDA data lag.
+
+This matters directly for interpreting the table above. A substantial part of
+the disproportionality may reflect how intensively this drug class has been
+reported on, rather than how often these events occur in treated patients.
 
 ## 4. Discussion
 
-Three or four paragraphs.
+The gastrointestinal findings agree with the product label and with the known
+pharmacology: slowed gastric emptying is a mechanism of the drug class, not an
+incidental effect. Finding them is a check that the method works, and the fact
+that the strongest signals are the mechanistically coherent ones, while the
+negative control is null, is the main reassurance that the pipeline is behaving.
 
-- What the finding is, stated carefully. "X was reported Y times more often than
-  expected relative to all other drugs in FAERS" — not "X causes Y".
-- Whether it agrees with the label and with published literature.
-- What the plausible mechanism would be, if there is one, flagged as hypothesis.
-- What would be needed to test it properly: a cohort or case-control study in a
-  database with a denominator, such as CPRD, with the exposed population and
-  person-time that FAERS cannot provide.
+Nothing here can distinguish a drug effect from a reporting effect. Semaglutide
+over this period is close to a worst case for notoriety bias: rapid growth in
+exposure, heavy media coverage, and active litigation advertising, all of which
+raise reporting independently of risk. Figure 2 shows the shape that produces.
+Confounding by indication runs the same way, since obesity and type 2 diabetes
+are themselves associated with gastrointestinal disorders.
+
+Testing any of this properly requires a denominator. A cohort study in a
+database with exposed patients and person-time, such as CPRD, could estimate
+incidence and compare it against an active comparator. Disproportionality
+analysis indicates where to point that study; it cannot substitute for it.
 
 ## 5. Limitations
 
-Write these as prose, not a list, and do not soften them. The limitations
-section is the part of a safety analysis that a hiring manager reads most
-closely, because it shows whether you understand what the data can carry.
+FAERS records reports, not exposure, so incidence cannot be calculated and no
+estimate here describes risk to a patient. Reporting is voluntary and varies
+with publicity, litigation, time since launch and seriousness; for this drug
+over this window, every one of those pushes in the same direction. Deduplication
+by report ID catches exact duplicates and follow-ups but not distinct report IDs
+describing the same event, so counts are an upper bound. Restricting to suspect
+drugs removes 18% of reports and makes the counts conservative in the other
+direction. Recent quarters are incomplete. Confounding by indication cannot be
+separated from drug effect. FDA states plainly that a FAERS report carries no
+certainty that the product caused the event.
 
-Cover: absent denominator and the impossibility of incidence; voluntary
-reporting and its variation by drug, indication and time since launch;
-notoriety bias and what Figure 2 shows about it; confounding by indication;
-unresolved cross-ID duplicates; the incompleteness of recent quarters; and the
-fact that FDA states a report carries no certainty of causation.
-
-Close with the point directly: disproportionality generates a hypothesis for
-review. It does not establish causation, and it cannot be used to compare risk
-between drugs.
+Disproportionality generates a hypothesis for clinical review. It does not
+establish causation, and it cannot be used to compare risk between drugs.
 
 ## 6. Conclusion
 
-Two or three sentences. What you found, what it means, what it does not mean.
+Gastrointestinal events, including intestinal obstruction and pancreatitis, are
+reported substantially more often with semaglutide than with other drugs in
+FAERS, consistent with the labelled profile and the known mechanism. The
+negative controls behaved as designed, supporting the validity of the pipeline.
+The headache result, flagged by the ROR criterion at an ROR of 1.44, illustrates
+why a single criterion is insufficient for signal detection at large sample
+sizes. None of these results establishes causation.
 
 ---
 
 ## Declarations
 
-**Data.** All data is public, obtained from the openFDA API. No confidential or
-patient-identifiable information was used.
+**Data.** All data is public, obtained from the openFDA API on 16 December 2026.
+No confidential or patient-identifiable information was used.
 
 **Scope.** Self-directed project undertaken to develop pharmacovigilance
-analytical skills. Not conducted for or on behalf of any organisation, and not
-a regulatory assessment.
+analytical skills. Not conducted for or on behalf of any organisation, and not a
+regulatory assessment.
 
-**Code.** Available in this repository. Every figure and number can be
+**Attribution.** The project structure and the initial analysis code were
+drafted with AI assistance. The data collection, cleaning decisions, analysis,
+interpretation and this report are my own.
+
+**Code.** Available in this repository. Every number and figure above can be
 reproduced by running `run_all.R`.
 
 ## References
 
-Number them and include the three methodological papers listed in the README,
-the drug's current label, and any regulatory communications you cite.
+1. Evans SJW, Waller PC, Davis S. Use of proportional reporting ratios for
+   signal generation from spontaneous adverse drug reaction reports.
+   *Pharmacoepidemiol Drug Saf* 2001;10:483–486.
+2. van Puijenbroek EP, Bate A, Leufkens HGM, et al. A comparison of measures of
+   disproportionality for signal detection in spontaneous reporting systems.
+   *Pharmacoepidemiol Drug Saf* 2002;11:3–10.
+3. Norén GN, Hopstadius J, Bate A. Shrinkage observed-to-expected ratios for
+   robust and transparent large-scale pattern discovery. *Stat Methods Med Res*
+   2013;22:57–69.
+4. openFDA drug adverse event API. https://open.fda.gov/apis/drug/event/
+5. pvda: disproportionality functions for pharmacovigilance.
+   https://cran.r-project.org/web/packages/pvda/

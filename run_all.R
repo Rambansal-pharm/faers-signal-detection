@@ -37,7 +37,8 @@ steps <- c(
   "R/01_fetch.R",    # query openFDA, build the 2x2 counts
   "R/02_clean.R",    # flatten records, apply and log cleaning decisions
   "R/03_analysis.R", # disproportionality, two ways, plus signal criteria
-  "R/04_figures.R"   # forest plot and time series
+  "R/04_figures.R",  # forest plot and time series
+  "R/05_field_comparison.R"  # how much the drug-identifying field changes the denominator
 )
 
 for (step in steps) {

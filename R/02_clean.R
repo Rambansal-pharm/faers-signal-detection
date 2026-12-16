@@ -21,14 +21,14 @@ message("Loaded ", length(records), " raw records")
 # ---- The decision log --------------------------------------------------------
 cleaning_log <- tibble(
   step = character(), decision = character(),
-  records_before = integer(), records_after = integer(), removed = integer()
+  records_before = integer(), records_after = integer(), net_change = integer()
 )
 
 log_step <- function(log, step, decision, before, after) {
   bind_rows(log, tibble(
     step = step, decision = decision,
     records_before = before, records_after = after,
-    removed = before - after
+    net_change = after - before
   ))
 }
 

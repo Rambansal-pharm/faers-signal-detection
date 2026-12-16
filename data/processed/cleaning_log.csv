@@ -1,0 +1,6 @@
+"step","decision","records_before","records_after","net_change"
+"load","Flattened nested JSON to one row per report",300,300,0
+"deduplicate","Kept latest record per safetyreportid. Cross-ID duplicates NOT resolved.",300,300,0
+"primary_suspect","Kept reports where the study drug is suspect (characterisation 1) or interacting (3).",300,246,-54
+"demographics","Retained records with missing demographics. Age missing 31.3%, sex missing 1.2%. Implausible ages set to NA.",246,246,0
+"unnest_reactions","Expanded to one row per report-reaction pair. Reports contribute to multiple event counts by design.",246,1659,1413

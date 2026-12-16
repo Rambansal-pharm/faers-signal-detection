@@ -24,6 +24,10 @@
 # Reference: Evans, Waller & Davis (2001), Pharmacoepidemiol Drug Saf.
 # Conventional signal threshold: PRR >= 2, a >= 3, and chi-squared >= 4.
 prr <- function(a, b, c, d, conf_level = 0.95) {
+  # Counts arrive as integers from read.csv. Products of FAERS-scale counts
+  # exceed R's integer limit (2,147,483,647) and become NA with a warning, so
+  # every function here works in double precision.
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
   n_drug  <- a + b
   n_other <- c + d
 
@@ -47,6 +51,7 @@ prr <- function(a, b, c, d, conf_level = 0.95) {
 #
 # Reference: van Puijenbroek et al. (2002), Pharmacoepidemiol Drug Saf.
 ror <- function(a, b, c, d, conf_level = 0.95) {
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
   estimate <- (a / b) / (c / d)
 
   se_log <- sqrt(1 / a + 1 / b + 1 / c + 1 / d)
@@ -67,6 +72,7 @@ ror <- function(a, b, c, d, conf_level = 0.95) {
 #
 # Reference: Noren, Hopstadius & Bate (2013), Stat Methods Med Res.
 information_component <- function(a, b, c, d) {
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
   n_drug  <- a + b
   n_event <- a + c
   n_total <- a + b + c + d
@@ -89,6 +95,7 @@ information_component <- function(a, b, c, d) {
 # ---- Chi-squared with Yates' correction --------------------------------------
 # Part of the original Evans signal criteria. Reported alongside PRR.
 chi_squared_yates <- function(a, b, c, d) {
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
   n <- a + b + c + d
   numerator   <- n * (abs(a * d - b * c) - n / 2)^2
   denominator <- (a + b) * (c + d) * (a + c) * (b + d)
@@ -108,10 +115,26 @@ apply_rule_of_n <- function(value, observed, n = 3) {
 # applied to PRR and ROR. IC is kept because its shrinkage already handles
 # small counts.
 disproportionality <- function(a, b, c, d, rule_of_n = 3, conf_level = 0.95) {
-  stopifnot(
-    "counts must be non-negative" = all(c(a, b, c, d) >= 0),
-    "a must be at least 1 to compute a ratio" = a >= 1
-  )
+  a <- as.numeric(a); b <- as.numeric(b); c <- as.numeric(c); d <- as.numeric(d)
+  stopifnot("counts must be non-negative" = all(c(a, b, c, d) >= 0))
+
+  # Zero co-reported cases is a legitimate finding, not a failure: it is the
+  # expected result for a true negative control. Return the row with the ratios
+  # missing rather than stopping the run, which would mean one empty cell
+  # aborts the whole analysis.
+  if (a == 0) {
+    n_drug  <- a + b
+    n_event <- a + c
+    n_total <- a + b + c + d
+    return(data.frame(
+      observed = 0L,
+      expected = round(n_drug * n_event / n_total, 2),
+      prr = NA_real_, prr_lower = NA_real_, prr_upper = NA_real_,
+      ror = NA_real_, ror_lower = NA_real_, ror_upper = NA_real_,
+      ic = NA_real_, ic025 = NA_real_, chi2_yates = NA_real_,
+      stringsAsFactors = FALSE
+    ))
+  }
 
   p  <- prr(a, b, c, d, conf_level)
   r  <- ror(a, b, c, d, conf_level)
@@ -139,6 +162,16 @@ disproportionality <- function(a, b, c, d, rule_of_n = 3, conf_level = 0.95) {
 if (sys.nframe() == 0) {
   res <- disproportionality(a = 120, b = 1880, c = 4000, d = 494000)
   print(res)
+
+  # Regression test for integer overflow: these are real FAERS-scale counts
+  # whose products exceed R's integer limit. Before the as.numeric() coercion,
+  # expected, ic and chi2 all came back NA here.
+  big <- disproportionality(868L, 72335L, 78420L, 20549418L)
+  stopifnot(
+    "expected must not be NA at FAERS scale" = !is.na(big$expected),
+    "IC must not be NA at FAERS scale" = !is.na(big$ic025),
+    "chi-squared must not be NA at FAERS scale" = !is.na(big$chi2_yates)
+  )
 
   stopifnot(
     "PRR should be about 7.47" = abs(res$prr - 7.470) < 0.01,

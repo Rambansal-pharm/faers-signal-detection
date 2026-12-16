@@ -90,7 +90,12 @@ date_filter <- function() {
   sprintf('receivedate:[%s TO %s]', DATE_FROM, DATE_TO)
 }
 
-and_all <- function(...) paste(c(...), collapse = "+AND+")
+# NOTE: the separator must be a real space, not "+AND+". httr2's req_url_query
+# percent-encodes the value it is given, so a literal "+" is sent as %2B and
+# openFDA sees a plus sign rather than a term separator. Every multi-condition
+# query then matches nothing and returns zero, silently. Spaces encode to %20,
+# which openFDA decodes back to spaces and parses correctly.
+and_all <- function(...) paste(c(...), collapse = " AND ")
 
 # ---- Step 1: the four counts -------------------------------------------------
 message("Step 1: contingency counts")
@@ -106,6 +111,19 @@ n_drug <- count_reports(
   and_all(drug_query(DRUG), date_filter()),
   cache_name = "count_drug"
 )
+
+# A zero here means every downstream count is zero and the whole analysis is
+# vacuous. Fail now, loudly, rather than writing a table of zeros that looks
+# like a finding.
+if (n_drug == 0) {
+  stop("No reports found for '", DRUG, "' in field ", DRUG_FIELD, ".\n",
+       "  Either the drug name is wrong, the field is wrong, or the query is ",
+       "being mis-encoded.\n",
+       "  Check one query by hand in a browser before going further.")
+}
+if (n_total == 0) {
+  stop("Database total came back as zero. The date filter is not parsing.")
+}
 
 # ---- Step 2: which events are reported with this drug? -----------------------
 # One count query returns the frequency of every MedDRA preferred term among
@@ -144,6 +162,18 @@ event_totals <- tibble(event = EVENTS_OF_INTEREST) |>
       )
     })
   )
+
+# A term with zero reports across the WHOLE database is almost certainly not a
+# real MedDRA preferred term, rather than a genuinely rare event. Say so, because
+# otherwise it looks like a null result instead of a typo.
+bad_terms <- event_totals$event[event_totals$n_event == 0]
+if (length(bad_terms) > 0) {
+  warning("These terms matched no reports anywhere in FAERS, so they are ",
+          "probably not valid MedDRA preferred terms:\n  ",
+          paste(bad_terms, collapse = "\n  "),
+          "\n  Check the spelling against the MedDRA browser before trusting ",
+          "a null result for them.", call. = FALSE, immediate. = TRUE)
+}
 
 # ---- Step 4: assemble the 2x2 cells -----------------------------------------
 # This is the table everything else is computed from. Derive b, c and d by
