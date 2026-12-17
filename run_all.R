@@ -38,7 +38,8 @@ steps <- c(
   "R/02_clean.R",    # flatten records, apply and log cleaning decisions
   "R/03_analysis.R", # disproportionality, two ways, plus signal criteria
   "R/04_figures.R",  # forest plot and time series
-  "R/05_field_comparison.R"  # how much the drug-identifying field changes the denominator
+  "R/05_field_comparison.R",  # how much the drug-identifying field changes the denominator
+  "tests/test_against_pvda.R" # validate the formulas against the pvda package
 )
 
 for (step in steps) {

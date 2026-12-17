@@ -81,10 +81,26 @@ denominator in a way that is invisible in the output.
 mechanism are analysed alongside the events of interest. If those flag, the
 denominator is wrong and nothing else in the output can be trusted.
 
-**Formulas are hand-written and cross-checked.** `R/disproportionality.R`
-implements each measure from the published formula so it can be checked on
-paper, and `03_analysis.R` compares the output against the `pvda` package,
-maintained at the WHO Uppsala Monitoring Centre.
+**Formulas are hand-written and validated against an independent
+implementation.** `R/disproportionality.R` implements each measure from the
+published formula so it can be checked on paper.
+`tests/test_against_pvda.R` compares it against the `pvda` package, maintained
+at the WHO Uppsala Monitoring Centre, on a synthetic dataset with known cell
+counts. The three measures agree to within 0.003:
+
+| Measure | This implementation | pvda |
+| --- | --- | --- |
+| PRR | 4.909 | 4.910 |
+| ROR | 8.107 | 8.110 |
+| IC | 1.638 | 1.640 |
+
+The validation uses synthetic data rather than the study data for a reason.
+pvda derives the background from the other drugs in the dataset it is given,
+and the pipeline's counts come from `count=` queries over the whole of FAERS,
+so there is no report-level table of the other 20.6 million reports to hand it.
+An earlier attempt passed pvda the semaglutide records alone; with a single
+drug there is no background, and every comparison returned NA. That empty
+output is kept at `data/processed/crosscheck.csv` as a record of the failure.
 
 ## Limitations
 
