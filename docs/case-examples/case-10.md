@@ -1,4 +1,4 @@
-# Case example 10 — Incomplete record — the honest answer is Unassessable
+# Case example 10: incomplete record, assessed as Unassessable
 
 > Processed from a public FAERS record as an exercise in ICSR handling.
 > **Not a confidential case and not processed for an employer.**

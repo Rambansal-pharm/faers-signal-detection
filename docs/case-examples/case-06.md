@@ -1,4 +1,4 @@
-# Case example 06 — Litigation report — semaglutide is concomitant, not suspect
+# Case example 06: litigation report where semaglutide is concomitant
 
 > Processed from a public FAERS record as an exercise in ICSR handling.
 > **Not a confidential case and not processed for an employer.**

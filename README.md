@@ -4,10 +4,9 @@ Disproportionality analysis of spontaneous adverse event reports for a single
 drug, built from the FDA Adverse Event Reporting System (FAERS) via the public
 openFDA API.
 
-**Self-directed project, December 2026.** Not undertaken for an employer. All
-data is public; no confidential case data is used anywhere in this repository.
-
----
+Self-directed project, December 2026, not undertaken for an employer. All
+data is public, and no confidential case data appears anywhere in this
+repository.
 
 ## What this does
 
@@ -29,9 +28,9 @@ data is public; no confidential case data is used anywhere in this repository.
 | ROR | Odds of the event among this drug's reports vs all other drugs | Lower bound of 95% CI > 1 |
 | IC | log₂(observed / expected), with shrinkage towards zero for small counts | IC025 > 0 (WHO-UMC) |
 
-The three disagree on borderline pairs, which is the point. A pair flagged by
-one criterion is weaker evidence than one flagged by all three, and the report
-states which fired for each pair.
+The three disagree on borderline pairs, which is why all three are reported.
+A pair flagged by one criterion is weaker evidence than a pair flagged by all
+three, and the report says which fired in each case.
 
 ## Running it
 
@@ -66,24 +65,24 @@ figures/                 Generated figures
 
 ## Design decisions worth knowing about
 
-**The statistics need four counts, not four million records.** openFDA returns
-counts directly through `count=` queries and `meta.results.total`, so the whole
-analysis runs on a handful of requests. Record-level data is pulled only for the
-cleaning demonstration and the case narratives.
+The statistics run on four counts rather than four million records. openFDA
+returns counts directly through `count=` queries and `meta.results.total`, so
+the whole analysis takes a handful of requests. Record-level data is pulled
+only for the cleaning demonstration and the case narratives.
 
-**The drug is identified by a normalised field.**
-`patient.drug.medicinalproduct` is free text as the reporter typed it, mixing
-brand names, generics and misspellings. `openfda.generic_name` is normalised by
-FDA against the drug label. Using the free-text field produces a wrong
-denominator in a way that is invisible in the output.
+The drug is identified by a normalised field. `patient.drug.medicinalproduct`
+is free text as the reporter typed it, mixing brand names, generics and
+misspellings, while `openfda.generic_name` is normalised by FDA against the
+drug label. Query the free-text field and the denominator comes out wrong in a
+way nothing in the output reveals.
 
-**Negative controls are included deliberately.** Events with no plausible
-mechanism are analysed alongside the events of interest. If those flag, the
-denominator is wrong and nothing else in the output can be trusted.
+Events with no plausible mechanism are analysed alongside the events of
+interest, as negative controls. If one of those flags, the denominator is
+wrong and nothing else in the output can be trusted.
 
-**Formulas are hand-written and validated against an independent
-implementation.** `R/disproportionality.R` implements each measure from the
-published formula so it can be checked on paper.
+The formulas are hand-written and checked against an independent
+implementation. `R/disproportionality.R` codes each measure from the published
+formula, so it can be checked on paper.
 `tests/test_against_pvda.R` compares it against the `pvda` package, maintained
 at the WHO Uppsala Monitoring Centre, on a synthetic dataset with known cell
 counts. The three measures agree to within 0.003:
@@ -104,27 +103,29 @@ output is kept at `data/processed/crosscheck.csv` as a record of the failure.
 
 ## Limitations
 
-These are not caveats added at the end. They determine what the output can mean.
+These decide what the output can mean, so they belong with the method rather
+than after it.
 
-- **No denominator.** FAERS records reports, not exposure. Incidence cannot be
-  calculated, and a drug prescribed to millions will accumulate more reports
-  than one prescribed to thousands regardless of risk.
-- **Reporting bias.** Reporting is voluntary for consumers and clinicians.
-  Submission rates vary by drug, indication, seriousness, time since launch and
-  litigation activity.
-- **Notoriety bias.** Media coverage, a label change or a legal advertisement
-  produces a step change in reports with no change in underlying risk. Figure 2
-  exists to make this visible.
-- **Confounding by indication.** The condition being treated causes events too.
-  Disproportionality cannot separate drug from disease.
-- **Duplicates.** Deduplication by report ID catches exact duplicates and
-  follow-ups. It does not resolve distinct report IDs describing the same
-  underlying event, which needs probabilistic matching not implemented here.
-- **Data lag.** openFDA trails the quarterly FAERS extract by three months or
-  more, so recent quarters are incomplete.
-- **No causality.** FDA states plainly that a FAERS report carries no certainty
-  that the product caused the event. Disproportionality generates a hypothesis
-  for clinical review. It establishes nothing on its own.
+FAERS records reports, not exposure. With no denominator there is no incidence
+to calculate, and a drug prescribed to millions collects more reports than one
+prescribed to thousands whatever the risk. Reporting is voluntary for
+consumers and clinicians alike, and submission rates shift with the drug, the
+indication, how serious the event is, how long the product has been on the
+market and how much litigation is running. Media coverage, a label change or a
+legal advertisement can produce a step change in reports while the underlying
+risk holds steady; figure 2 is there to make that visible.
+
+Confounding by indication cuts across all of it, because the condition being
+treated causes events of its own and disproportionality cannot separate drug
+from disease. Deduplication by report ID catches exact duplicates and
+follow-ups but not distinct report IDs describing one event, which would need
+probabilistic matching that is not implemented here. Recent quarters are
+incomplete, since openFDA trails the quarterly FAERS extract by three months
+or more.
+
+FDA states plainly that a FAERS report carries no certainty that the product
+caused the event. Disproportionality raises a hypothesis for clinical review
+and settles nothing by itself.
 
 ## Sources
 

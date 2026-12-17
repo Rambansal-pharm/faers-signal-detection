@@ -33,63 +33,53 @@ narratives.
 
 ## 1. Duplicate reports
 
-**The problem.** The same clinical event reaches FDA by several routes. A
-patient reports to the manufacturer, the manufacturer submits under its
-regulatory obligation, the patient also submits directly through MedWatch, and
-a follow-up arrives weeks later carrying new information. Each of these becomes
-a record. Counting all of them inflates cell *a* and manufactures
-disproportionality out of reporting behaviour.
+One clinical event reaches FDA by several routes. A patient reports to the
+manufacturer, the manufacturer submits under its regulatory obligation, the
+patient also submits directly through MedWatch, and a follow-up arrives weeks
+later carrying new information. Each becomes a record, and counting all of them
+inflates cell *a*, manufacturing disproportionality out of reporting behaviour.
 
-**What was done.** Records sorted by `safetyreportid` and receipt date, latest
-version of each ID retained.
+Records were sorted by `safetyreportid` and receipt date and the latest version
+of each ID kept. That removed 0 records, and the zero deserves an explanation
+rather than a clean bill of health: the sample came from a single paginated
+query, which never returns the same report ID twice, so exact duplicates were
+never going to turn up. The step is still correct, and it would matter on a
+merged or multi-query dataset, but this run did not test it.
 
-**Result: 0 records removed.** Worth being honest about why that number is zero
-rather than presenting it as a clean bill of health. The sample was drawn from a
-single paginated query, which does not return the same report ID twice, so exact
-duplicates were never going to appear. The deduplication step is still correct
-and necessary — it would matter on a merged or multi-query dataset — but this
-run did not test it.
-
-**What this does not solve.** Genuinely distinct report IDs describing the same
+It does nothing at all for genuinely distinct report IDs describing one
 underlying event. Resolving those needs probabilistic matching on age, sex,
-country, onset date and reaction set, which is not implemented here. The
-residual duplication rate is unknown, so the counts should be read as an upper
-bound.
+country, onset date and reaction set, which is not implemented here, so the
+residual duplication rate is unknown and the counts are an upper bound.
 
 ## 2. Primary suspect drug
 
-**The problem.** `drugcharacterization` marks each drug on a report as
-1 (suspect), 2 (concomitant) or 3 (interacting). A patient on eight medicines
-generates one report in which seven drugs are bystanders. Counting concomitant
-mentions makes every commonly co-prescribed medicine look associated with
-everything, and it is the most common error in naive FAERS analyses.
+`drugcharacterization` marks each drug on a report as 1 (suspect),
+2 (concomitant) or 3 (interacting). A patient on eight medicines generates one
+report in which seven drugs are bystanders, so counting concomitant mentions
+makes every commonly co-prescribed medicine look connected to everything. It is
+the most common error in naive FAERS analyses.
 
-**What was done.** Reports retained only where semaglutide is recorded as
-suspect or interacting.
+Reports were kept only where semaglutide is recorded as suspect or interacting,
+which removed 54 of 300, or 18.0%. Nearly one report in five that names
+semaglutide has it down as a concomitant drug. Counting those would have
+overstated cell *a* by 22% against the retained figure.
 
-**Result: 54 of 300 removed, 18.0%.** Nearly one report in five that names
-semaglutide has it coded as a concomitant drug rather than a suspect. Had those
-been counted, cell *a* would have been overstated by 22% relative to the
-retained figure.
-
-**Trade-off.** This is the conservative choice. It discards reports where
-semaglutide may genuinely have contributed but was coded as concomitant, so the
-counts are an underestimate in that direction. Given the choice, under-counting
-and missing a weak signal is preferable to over-counting and generating a false
-one, because a false signal consumes other people's time.
+This is the conservative choice, and it costs something. Reports where
+semaglutide genuinely contributed but was coded concomitant are discarded, so
+the counts run low in that direction. Under-counting and missing a weak signal
+still beats over-counting and raising a false one, because a false signal
+spends other people's time.
 
 ## 3. Drug name identification
 
-**The problem.** `patient.drug.medicinalproduct` is free text exactly as the
-reporter typed it. One drug appears under its brand names, its generic name,
-combination product names and misspellings. Querying that field gives a
-denominator that is wrong by an unknown margin, and nothing in the output
-reveals it.
+`patient.drug.medicinalproduct` is free text exactly as the reporter typed it,
+so one drug turns up under its brand names, its generic name, combination
+product names and misspellings. Query that field and the denominator is wrong
+by an unknown margin, with nothing in the output to show it.
 
-**What was done.** `patient.drug.openfda.generic_name` was used, which FDA
-normalises against the drug label.
-
-**Result — this is the largest single methodological decision in the project:**
+`patient.drug.openfda.generic_name` was used instead, which FDA normalises
+against the drug label. This was the largest single methodological decision
+here:
 
 | Field | Reports matched |
 | --- | --- |
@@ -111,45 +101,37 @@ the output to indicate anything was wrong.
 
 ## 4. Missing demographics
 
-**The problem.** Age and sex are absent from a substantial share of reports, and
-the temptation is to drop incomplete records. That is wrong here, because
-missingness in FAERS is not random: consumer reports carry less detail than
-clinician reports, so dropping incomplete records biases the sample towards
-professionally reported cases, which differ systematically in seriousness and
-diagnostic certainty.
+Age and sex are missing from a substantial share of reports, and the temptation
+is to drop those records. Missingness in FAERS is not random, though: consumer
+reports carry less detail than clinician reports, so dropping incomplete records
+tilts the sample towards professionally reported cases, which differ in
+seriousness and diagnostic certainty.
 
-**What was done.** Incomplete records retained and flagged. Ages above 120 or
-below 0 set to missing as data entry errors.
-
-**Result: age missing in 31.3% of records, sex missing in 1.2%.** The contrast
-is itself informative — sex is almost always captured, age frequently is not.
-Any age-stratified analysis would be working with roughly two-thirds of the
-sample, and would have to say so.
+Incomplete records were kept and flagged, with ages above 120 or below 0 set to
+missing as data entry errors. Age is missing in 31.3% of records and sex in
+1.2%. The gap between those two figures is informative in itself: sex is almost
+always captured, age often is not. Any age-stratified analysis would be working
+with roughly two-thirds of the sample and would have to say so.
 
 ## 5. Reporter qualification
 
-**The problem.** Consumer reports are not worthless, but they carry lower
-diagnostic certainty than clinician reports, and their share varies by drug and
-over time, particularly where litigation advertising is active.
+Consumer reports carry lower diagnostic certainty than clinician reports, and
+their share shifts by drug and over time, particularly where litigation
+advertising is running. That does not make them worthless.
 
-**What was done.** All reports retained and tagged by reporter type. A
-sensitivity analysis restricted to health professional reports tests whether the
-finding survives; the breakdown is in
-`data/processed/sensitivity_reporter.csv`.
+All reports were kept and tagged by reporter type, and a sensitivity analysis
+restricted to health professionals tests whether the finding survives. The
+breakdown is in `data/processed/sensitivity_reporter.csv`.
 
 ## 6. One row per reaction
 
-**The problem, which is not really a problem.** Reports carry several reaction
-terms. Expanding to one row per report–reaction pair means a report listing six
-reactions contributes to six event counts.
+Reports carry several reaction terms, so expanding to one row per
+report–reaction pair means a report listing six reactions feeds six event
+counts. Here 246 reports became 1,659 rows, a mean of 6.7 reactions each.
 
-**Result: 246 reports became 1,659 report–reaction rows**, a mean of 6.7
-reactions per report.
-
-**Why that is correct.** Disproportionality counts reports *mentioning* an
-event, and a report genuinely does mention all of them. The consequence is that
-cell counts do not sum to the report total, which is expected and should not be
-"fixed".
+That is correct rather than a problem to fix. Disproportionality counts reports
+*mentioning* an event, and such a report genuinely does mention all six. Cell
+counts therefore do not sum to the report total, which is expected.
 
 ---
 

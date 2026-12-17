@@ -127,6 +127,6 @@ What is missing, and the specific questions a follow-up letter would ask:
 
 ## Reviewer notes
 
-What was difficult about this case, and what the ambiguity was. This section is
-for your own learning; keep it, it is what you will draw on in an interview when
-asked to talk through a case you have handled.
+What was difficult about this case, and where the ambiguity was. These notes
+are for your own learning, so keep them. They are what you will draw on in an
+interview when asked to talk through a case you have handled.

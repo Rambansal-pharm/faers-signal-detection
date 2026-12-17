@@ -12,10 +12,10 @@ FAERS. Across 73,203 semaglutide reports in a database of 20,701,041, intestinal
 obstruction showed a reporting odds ratio of 7.60 (95% CI 7.19–8.03) and
 pancreatitis 6.43 (6.13–6.74), both flagged by all three signal criteria
 applied. These associations are already on the label, so the finding validates
-the method rather than discovering anything. The more useful result is a
-methodological one: headache, included as a negative control, was flagged by the
-ROR criterion on 3,150 reports at an ROR of only 1.44, demonstrating how the
-confidence-interval criterion behaves at large sample sizes.
+the method rather than discovering anything. The methodological result is
+more useful: headache, included as a negative control, was flagged by the ROR
+criterion on 3,150 reports at an ROR of only 1.44, which shows how the
+confidence-interval criterion behaves once sample sizes get large.
 
 ---
 
@@ -29,9 +29,9 @@ surprising. Nausea and vomiting are labelled, very common reactions.
 
 Gastroparesis and intestinal obstruction have attracted regulatory and media
 attention as the class has moved from diabetes into much larger weight-management
-populations. That combination — a plausible mechanism, a rapidly growing exposed
-population and substantial publicity — makes semaglutide a useful test case,
-because it exercises every bias that spontaneous reporting data is subject to.
+populations. A plausible mechanism, a fast-growing exposed population and heavy publicity
+together make semaglutide a useful test case, because they exercise every bias
+spontaneous reporting data is prone to.
 
 **Objective.** To assess whether selected gastrointestinal events are reported
 disproportionately with semaglutide in FAERS between 2004 and June 2026, and to
@@ -53,8 +53,8 @@ Database total in window: 20,701,041 reports.
 Semaglutide was identified by `patient.drug.openfda.generic_name`, which FDA
 normalises against the drug label, giving 73,203 reports. The free-text
 `patient.drug.medicinalproduct` field was also queried for comparison and
-returned 7,616 — 10.4% of the normalised count, because reporters write brand
-names rather than the molecule. Had the free-text field been used as the
+returned 7,616, or 10.4% of the normalised count, because reporters write
+brand names rather than the molecule. Had the free-text field been used as the
 denominator, 89.6% of reports would have been missed and every estimate below
 would have been inflated roughly tenfold. Full comparison in
 [`cleaning-decisions.md`](cleaning-decisions.md).
@@ -119,28 +119,27 @@ them.
 Gastroparesis is the weakest result in the table despite firing all three
 criteria. Six observed reports against 1.3 expected produces a confidence
 interval spanning 2.03 to 10.18, wide enough that the estimate carries little
-information. The IC025 of 0.41 reflects the shrinkage working as intended. This
-is a pair to watch, not a finding.
+information. The IC025 of 0.41 shows the shrinkage working as intended. Treat it as a pair
+to watch.
 
 ### 3.2 Control events
 
-**Road traffic accident behaved exactly as a negative control should.** 168
-observed against 146.3 expected, an ROR confidence interval of 0.99 to 1.34
-crossing 1, IC025 below zero, χ² of 3.1 below the threshold. No criterion fired.
-That is the evidence that the denominator is sound; without it, nothing else in
-the table could be trusted.
+Road traffic accident behaved as a negative control should: 168 observed
+against 146.3 expected, an ROR confidence interval of 0.99 to 1.34 crossing 1,
+IC025 below zero, and a χ² of 3.1 under the threshold. No criterion fired. That
+is the evidence the denominator is sound, and without it nothing else in the
+table could be trusted.
 
-**Headache did not, and that is the most interesting result here.** It fired two
-of three criteria on an ROR of just 1.44. The reason is sample size: with 3,150
-observed reports the confidence interval narrows to 1.38–1.49, comfortably
-excluding 1. The ROR criterion asks only whether disproportionality is
-statistically distinguishable from none, and at this scale almost anything is.
-Evans correctly rejected it, because a PRR of 1.42 falls below the threshold of
-2 regardless of how precisely it is estimated.
+Headache did not behave. It fired two of three criteria on an ROR of just 1.44.
+Sample size explains it: with 3,150 observed reports the confidence interval
+narrows to 1.38–1.49 and excludes 1 comfortably. The ROR criterion asks only
+whether disproportionality is statistically distinguishable from none, and at
+this scale almost anything is. Evans rejected it correctly, because a PRR of
+1.42 sits below the threshold of 2 however precisely it is estimated.
 
-This is the practical case for not relying on a single criterion. A screening
-pipeline using the ROR criterion alone would flag headache with semaglutide and
-generate review work for a pattern of no clinical interest.
+That is the practical argument against relying on one criterion. A screening
+pipeline running the ROR criterion alone would flag headache with semaglutide
+and generate review work over a pattern of no clinical interest.
 
 ### 3.3 Reporting over time
 
@@ -174,11 +173,11 @@ three to one across every event:
 | Headache | 16 | 7 | 70% |
 | Pancreatitis | 2 | 0 | 100% |
 
-The ratio is stable across events, which is the useful part: if consumer
-reporting were inflating one event specifically, its share would stand out.
-It does not. What the consumer predominance does affect is diagnostic
-certainty across the board, and it is consistent with a drug that reached a
-very large self-identifying patient population through weight management.
+The ratio holds steady across events. Had consumer reporting been inflating
+one event in particular, that event's share would stand out, and none does.
+The consumer predominance still affects diagnostic certainty across the board,
+and it fits a drug that reached a very large self-identifying patient
+population through weight management.
 
 This is computed from the sample, not the full database, so it is indicative
 rather than definitive. Pancreatitis has too few sampled reports to support
@@ -187,17 +186,17 @@ any reading at all.
 ## 4. Discussion
 
 The gastrointestinal findings agree with the product label and with the known
-pharmacology: slowed gastric emptying is a mechanism of the drug class, not an
-incidental effect. Finding them is a check that the method works, and the fact
-that the strongest signals are the mechanistically coherent ones, while the
-negative control is null, is the main reassurance that the pipeline is behaving.
+pharmacology, since slowed gastric emptying is part of how the drug class
+works. Finding them checks the method rather than discovering anything. The
+strongest signals are the mechanistically coherent ones and the negative
+control is null, which is the main reassurance that the pipeline behaves.
 
 Nothing here can distinguish a drug effect from a reporting effect. Semaglutide
 over this period is close to a worst case for notoriety bias: rapid growth in
 exposure, heavy media coverage, and active litigation advertising, all of which
 raise reporting independently of risk. Figure 2 shows the shape that produces.
 Confounding by indication runs the same way, since obesity and type 2 diabetes
-are themselves associated with gastrointestinal disorders.
+themselves cause gastrointestinal disorders.
 
 Testing any of this properly requires a denominator. A cohort study in a
 database with exposed patients and person-time, such as CPRD, could estimate
