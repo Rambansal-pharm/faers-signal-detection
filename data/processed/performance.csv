@@ -1,4 +1,4 @@
 algorithm,tp,fp,fn,tn,n_scored,sensitivity,ppv,specificity
-"Evans (PRR>=2, a>=3, chi2>=4)",3,0,0,2,5,1,1,1
-ROR lower bound > 1,3,1,0,1,5,1,0.75,0.5
-IC025 > 0,3,1,0,1,5,1,0.75,0.5
+"Evans (PRR>=2, a>=3, chi2>=4)",4,0,1,1,6,0.8,1,1
+ROR lower bound > 1,5,0,0,1,6,1,1,1
+IC025 > 0,5,0,0,1,6,1,1,1

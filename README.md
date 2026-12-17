@@ -1,14 +1,57 @@
 # Pharmacovigilance signal detection in FAERS
 
-Disproportionality analysis of spontaneous adverse event reports for a single
-drug, built on the FDA Adverse Event Reporting System (FAERS) through the
-public openFDA API.
+**In one sentence:** when patients and doctors report side effects to the US
+regulator, this code works out which side effects are reported unusually often
+for one particular drug, and how far that finding can be trusted.
+
+The drug here is semaglutide, better known as Ozempic and Wegovy. The reports
+come from the FDA Adverse Event Reporting System (FAERS), which holds about
+20.7 million of them and is public. The method is called disproportionality
+analysis, and it is the standard first step in drug safety monitoring.
+
+What it is not: proof that the drug caused anything. A report means somebody
+suspected a link, not that one exists. The whole design of this project is
+built around that limit.
 
 Ram Bansal, December 2026. MSc Pharmacology and Drug Discovery, Coventry
-University. I built this for myself rather than for an employer, to get
+University. Built for my own learning rather than for an employer, to get
 hands-on with the statistics behind signal detection instead of only reading
-about them. Everything here is public data; no confidential case data appears
-anywhere in the repository.
+about them. All public data; no confidential case data anywhere in the
+repository.
+
+## What it found
+
+Gastrointestinal events are reported far more often with semaglutide than with
+other drugs. Intestinal obstruction came out highest, reported about 7.5 times
+more than expected, with pancreatitis close behind. These are already on the
+product label, so finding them is a sign the method works rather than news.
+
+Two findings about the method itself turned out to be more interesting, and
+both came from things that went wrong:
+
+- I used headache as a control event, expecting it not to flag. It did. When I
+  finally checked the label, headache is listed there as a common side effect,
+  so my control was never a control. Correcting that reversed which statistical
+  criterion looked best.
+- Running the analysis separately by age and country, one control event flagged
+  in US reports alone. Not because the drug causes car accidents, but because
+  with enough reports the statistics will call almost any small difference real.
+
+Both are written up below, including what I got wrong and how I found out.
+
+## Contents
+
+- [What it found](#what-it-found)
+- [How to run it](#how-to-run-it)
+- [Which measures are used, and why](#why-these-measures)
+- [Decisions that shaped the result](#design-decisions-worth-knowing-about)
+- [Where this sits in the regulatory framework](#where-this-sits-in-the-regulatory-framework)
+- [What the subgroup analysis found](#what-the-subgroup-analysis-found)
+- [Measured detection performance](#measured-detection-performance)
+- [How this compares with published work](#how-this-compares-with-published-work)
+- [What this project is for](#what-this-project-is-for)
+- [Future work](#future-work)
+- [Limitations](#limitations)
 
 ## What it does
 
@@ -24,6 +67,14 @@ implementation has nothing to disagree with.
 
 ## Why these measures
 
+All three answer the same question in different ways: is this event reported
+more often for this drug than you would expect, given how often it is reported
+for every other drug in the database? Expected here means what the rest of
+FAERS would predict, not what happens in untreated patients.
+
+The three disagree on borderline cases, which is why the pipeline runs all
+three rather than picking one.
+
 | Measure | Compares | Signal convention |
 | --- | --- | --- |
 | PRR | Proportion of the event among this drug's reports vs all other drugs | PRR ≥ 2, observed ≥ 3, χ² ≥ 4 (Evans criteria) |
@@ -38,7 +89,7 @@ names which fired in each case. Section 3.2 of the report shows what this
 looks like when it matters, on a negative control that two criteria flagged
 and the third correctly rejected.
 
-## Running it
+## How to run it
 
 ```r
 # From the repository root
@@ -302,6 +353,86 @@ that. Making this a real evaluation needs a reference set an order of magnitude
 larger, with negative controls chosen by checking the label first rather than
 by reasoning about mechanism, which is the mistake documented above.
 
+## How this compares with published work
+
+Honestly: the findings are not new, and the drug-event question has been asked
+several times already in the peer-reviewed literature using this same database.
+Shu and colleagues published a FAERS disproportionality study of
+semaglutide-associated gastrointestinal adverse events in *Frontiers in Public
+Health* in 2022. Liu and colleagues compared gastrointestinal reactions across
+GLP-1 receptor agonists in *Frontiers in Endocrinology* the same year. Others
+have examined impaired gastric emptying across the class. Anyone presenting the
+gastrointestinal results here as a discovery would be misrepresenting them, and
+the events concerned are on the label.
+
+What this project does differently is not the finding but the reporting around
+it, and that is worth something specific. Disproportionality analyses have
+become easy to publish and the quality has been widely criticised. The
+READUS-PV reporting guideline was developed in 2024 for exactly this reason,
+and its authors note that close to three quarters of published disproportionality
+studies contain some form of spin: inadequate reporting, overstatement of the
+findings, or interpretation that implies causality the design cannot support.
+
+Measured against that, this repository does several things routinely missing
+from published analyses of the same kind:
+
+- **Negative controls built into the design.** Events expected not to flag are
+  analysed alongside the events of interest, so a broken denominator announces
+  itself. Most published analyses report only the events they went looking for.
+- **The SDR / signal distinction kept throughout.** What the pipeline produces
+  are signals of disproportionate reporting. Nothing here is called a signal,
+  and nothing is validated.
+- **Detection performance actually measured**, against a declared reference
+  set, rather than asserted.
+- **Every cleaning decision recorded with what it cost in records**, including
+  one that would have changed the denominator tenfold.
+- **The code published and the whole thing reproducible** from a clean checkout.
+- **Mistakes left in.** A failed cross-check, a failed protocol assumption, and
+  a reference-set error that inverted a conclusion are all documented rather
+  than quietly corrected.
+
+That last one is the real difference. A published paper reports the analysis
+that worked. This repository shows the three that did not, which is more useful
+to anybody learning the method and more honest about how the result was reached.
+
+## What this project is for
+
+Its value is as a worked example and as evidence of competence, not as a
+contribution to knowledge about semaglutide. Nothing here should change
+anyone's prescribing, and nothing here would survive peer review as a novel
+finding.
+
+For somebody learning pharmacovigilance, it is a complete and runnable example
+of the signal detection step of GVP Module IX, with the statistics implemented
+from the published formulas rather than called from a package, and with the
+reasoning behind each decision written down next to the decision.
+
+For an employer, it demonstrates that I can implement disproportionality
+measures from first principles and validate them against an independent
+package, work with a regulatory framework rather than just a method, recognise
+when a result is an artefact of my own design choices, and report a finding
+against my own earlier conclusion when the evidence changed.
+
+## Future work
+
+In rough order of how much each would improve the work:
+
+1. **More negative controls, chosen by checking the label first.** Only one
+   survives, so specificity currently rests on a single event and means
+   nothing. This is also the direct lesson of the headache error: pick controls
+   by evidence, not by reasoning about mechanism.
+2. **Time to SDR**, the third performance measure in Addendum I, which needs
+   cumulative counts quarter by quarter. Sensitivity and PPV are implemented;
+   this is not.
+3. **A comparator drug.** Running the same pipeline against another GLP-1
+   receptor agonist would separate what belongs to semaglutide from what
+   belongs to the class, which this design cannot currently distinguish.
+4. **Subgroup analysis across the full MedDRA hierarchy** rather than eight
+   chosen terms, which is where masking would actually be worth hunting for.
+5. **A study with a denominator.** Disproportionality cannot estimate risk. A
+   cohort study in a database with person-time, such as CPRD, could, and this
+   analysis is the kind of thing that says where to point one.
+
 ## Limitations
 
 These decide what the output can mean, so they belong with the method rather
@@ -332,6 +463,19 @@ and settles nothing by itself.
 
 - [GVP Module IX – Signal management](https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-good-pharmacovigilance-practices-gvp-module-ix-signal-management-rev-1_en.pdf)
   (Rev 2 came into force 26 November 2026; check for the current revision)
+- Fusaroli M, Salvo F, Begaud B, et al. The REporting of A Disproportionality
+  Analysis for DrUg Safety Signal Detection Using Individual Case Safety
+  Reports in PharmacoVigilance (READUS-PV): development and statement.
+  *Drug Saf* 2024. doi:10.1007/s40264-024-01421-9
+- Shu Y, He X, Wu P, Liu Y, Ding Y, Zhang Q. Gastrointestinal adverse events
+  associated with semaglutide: a pharmacovigilance study based on FDA adverse
+  event reporting system. *Front Public Health* 2022;10:996179.
+- Liu L, Chen J, Wang L, Chen C, Chen L. Association between different GLP-1
+  receptor agonists and gastrointestinal adverse reactions: a real-world
+  disproportionality study based on FDA adverse event reporting system
+  database. *Front Endocrinol* 2022;13:1043789.
+- [Ozempic Summary of Product Characteristics](https://www.medicines.org.uk/emc/product/9750/smpc)
+  (used to verify the reference set; updated 28 July 2026)
 - [EMA Designated Medical Event (DME) list](https://www.ema.europa.eu/en/documents/other/designated-medical-event-dme-list_en.xlsx)
   (EMA/326038/2020, dated 15 June 2020; 62 preferred terms)
 - [GVP Module IX Addendum I – Methodological aspects of signal detection from
