@@ -11,3 +11,7 @@ data/raw/*.rds
 # OS
 .DS_Store
 Thumbs.db
+
+# EMA's DME list is maintained upstream and MedDRA terminology is separately
+# licensed, so it is generated locally rather than committed.
+data/reference/dme_list.csv

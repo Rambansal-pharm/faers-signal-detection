@@ -167,10 +167,14 @@ Against Addendum I, the gaps are specific rather than general:
   with the lower paediatric count threshold and a masking check against the
   whole-database result. It needs the API, so it runs only on a machine that
   can reach openFDA.
-- Designated medical events are flagged by `R/07_performance.R` when EMA's list
-  is present at `data/reference/dme_list.csv`. The list is maintained upstream
-  and is not committed here, so until it is downloaded the step is skipped and
-  says so, and this repository makes no claim to have screened for DMEs.
+- Designated medical events are flagged by `R/07_performance.R` against EMA's
+  published list. Of the eight events studied, one is a designated medical
+  event: **pancreatitis**. Addendum I expects it prioritised for clinical
+  review irrespective of any statistical method, which here it does not depend
+  on, since it also crosses all three thresholds. The list is generated locally
+  by `R/tools/prepare_dme_list.R` rather than committed, because EMA revises it
+  and MedDRA terminology is separately licensed. Without it the step is skipped
+  and says so.
 - Time to SDR is not computed. Addendum I measures a detection system by
   sensitivity, positive predictive value and time to SDR; the first two are now
   in `R/07_performance.R` and the third is not, because it needs cumulative
@@ -237,6 +241,8 @@ and settles nothing by itself.
 
 - [GVP Module IX – Signal management](https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-good-pharmacovigilance-practices-gvp-module-ix-signal-management-rev-1_en.pdf)
   (Rev 2 came into force 26 November 2026; check for the current revision)
+- [EMA Designated Medical Event (DME) list](https://www.ema.europa.eu/en/documents/other/designated-medical-event-dme-list_en.xlsx)
+  (EMA/326038/2020, dated 15 June 2020; 62 preferred terms)
 - [GVP Module IX Addendum I – Methodological aspects of signal detection from
   spontaneous reports of suspected adverse reactions](https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-good-pharmacovigilance-practices-gvp-module-ix-addendum-i-methodological-aspects-signal-detection-spontaneous-reports-suspected-adverse-reactions_en.pdf)
 - CIOMS Working Group VIII. *Practical aspects of signal detection in
