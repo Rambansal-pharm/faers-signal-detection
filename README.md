@@ -103,8 +103,11 @@ denominator is wrong, with nothing in the output to tell you. It cost a tenfold
 error when I measured it, and `docs/cleaning-decisions.md` has the counts.
 
 I analyse events with no plausible mechanism alongside the events of interest,
-as negative controls. They are there to fail. If one of them flags, my
-denominator is wrong and nothing else in the output can be trusted.
+as negative controls. They are there to fail. If one of them flags on effect
+size, my denominator is wrong and nothing else in the output can be trusted.
+One of them does flag in the US subgroup, on a confidence bound at a PRR of
+1.23, which is a different and less alarming thing; the subgroup section below
+works through the distinction.
 
 The formulas are hand-written and checked against an independent
 implementation. `R/disproportionality.R` codes each measure from the published
@@ -165,8 +168,7 @@ Against Addendum I, the gaps are specific rather than general:
 
 - Subgroup analysis by age and reporting region is in `R/06_subgroups.R`,
   with the lower paediatric count threshold and a masking check against the
-  whole-database result. It needs the API, so it runs only on a machine that
-  can reach openFDA.
+  whole-database result. Run on 17 December 2026; what it found is below.
 - Designated medical events are flagged by `R/07_performance.R` against EMA's
   published list. Of the eight events studied, one is a designated medical
   event: **pancreatitis**. Addendum I expects it prioritised for clinical
@@ -183,6 +185,61 @@ Against Addendum I, the gaps are specific rather than general:
   than a gap to close in code. `R/08_validation.R` assembles the evidence for
   each SDR into a worksheet under `docs/signal-validation/` and leaves every
   judgement field blank. Nothing in this repository is a validated signal.
+
+### What the subgroup analysis found
+
+Six subgroups across eight events, 48 tests, of which 32 crossed at least one
+threshold. Exactly one pair was masked, meaning it crossed a threshold in a
+subgroup while staying below it in the whole database. It is road traffic
+accident in the US, and it is one of the two negative controls.
+
+| | |
+| --- | --- |
+| Observed / expected | 130 / 105.91 |
+| PRR (95% CI) | 1.229 (1.034 to 1.460) |
+| ROR (95% CI) | 1.229 (1.034 to 1.461) |
+| IC025 | 0.004 |
+| Chi-squared (Yates) | 5.29 |
+| Evans | not met |
+| ROR lower bound > 1 | met |
+| IC025 > 0 | met |
+
+This is not a finding about semaglutide and road traffic accidents. It is the
+negative control doing the job it was put there to do, and what it exposes is a
+property of the criteria rather than of the drug.
+
+The effect size is 1.23. Evans rejected it, because 1.23 is nowhere near the
+PRR threshold of 2. The two confidence-bound criteria accepted it, because in a
+subgroup holding 58,749 semaglutide reports the interval is narrow enough that
+a lower bound of 1.034 clears 1. IC025 came in at 0.004, about as close to the
+threshold as a number can be while still being on the wrong side of it.
+
+That is the same failure mode as headache in section 3.2 of the report, and the
+same one the performance table measures as a specificity of 0.50 for both
+confidence-bound criteria against Evans's 1.00. Two independent routes to one
+conclusion: at large sample sizes, asking whether disproportionality is
+statistically distinguishable from none stops being a useful question.
+
+Addendum I warns that subgrouping gains sensitivity, and this is the cost side
+of that trade. One false positive in 48 tests at a nominal 5% error rate is
+unremarkable by itself; what makes it worth reporting is which pair it landed
+on, and why.
+
+Two caveats on the control itself. Hypoglycaemia impairing driving is a
+recognised concern for antidiabetic drugs as a class, so road traffic accident
+is not as mechanism-free a control as I treated it when I chose it, even though
+semaglutide alone rarely causes hypoglycaemia. And US reporting is heavily
+shaped by litigation activity, which is a reporting explanation available for
+almost anything in that subgroup. Neither rescues the pair as a signal; both
+are reasons the control was imperfect.
+
+One thing this changes. This README used to say that if a negative control
+flags, the denominator is wrong and nothing else can be trusted. That is too
+blunt. A control firing on effect size would mean exactly that. A control
+firing at PRR 1.23 on a confidence bound alone, with Evans rejecting it, means
+the criterion is behaving as designed at large n. The rule should be: a
+negative control that flags on Evans invalidates the run; one that flags only
+on a lower bound, at trivial effect size, is evidence about the criterion.
 
 ### Measured detection performance
 
