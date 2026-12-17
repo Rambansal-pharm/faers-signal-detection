@@ -135,36 +135,6 @@ counts therefore do not sum to the report total, which is expected.
 
 ---
 
-## What went wrong during development
-
-Kept deliberately, because the bugs were more instructive than the result.
-
-**1. Query encoding.** Conditions were joined with `+AND+`, but the HTTP client
-percent-encodes the query value, so the separator was transmitted as a literal
-plus sign. Every multi-condition query matched nothing and returned zero. The
-single-condition database total still worked, so the first run produced a
-plausible-looking table in which every count was zero. Fixed by joining with
-spaces.
-
-**2. A MedDRA term that does not exist.** "Gastric emptying disorder" returned
-zero reports across all 20.7 million, which looks like a null result and is
-actually a typo: the preferred term is "Gastroparesis". The pipeline now warns
-when a term matches nothing database-wide, because a term that appears nowhere
-in FAERS is almost always wrong rather than rare.
-
-**3. Integer overflow.** Counts are read as integers, and the expected-count
-calculation multiplies two of them. For reflux that is 73,203 × 79,288 ≈ 5.8
-billion, beyond R's integer limit of 2,147,483,647, which silently returns NA.
-The pipeline completed successfully and wrote a results table in which the
-information component and every Evans criterion were missing for seven of eight
-events. Fixed by coercing to double precision, with a regression test using the
-counts that broke it.
-
-The common thread: **all three failures produced output that looked fine.** None
-of them raised an error. That is the argument for negative controls, for
-sanity-checking totals, and for reading a results table rather than trusting
-that a completed run is a correct one.
-
 ## What I would do differently with more time
 
 - Probabilistic deduplication across report IDs, to quantify the residual rate

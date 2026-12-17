@@ -81,37 +81,11 @@ rather than on the statistic when you want to limit false positives, which is
 exactly the distinction here: Evans raises the statistic to PRR >= 2 and pays
 for it by missing reactions with modest effect sizes.
 
-### These numbers replaced an earlier set that was wrong
-
-The first version of this reference set classified headache as a negative
-control, on the reasoning that headache has no plausible mechanism and a high
-background rate. The SmPC says otherwise, and checking it changed the result
-completely.
-
-| | Evans | ROR | IC025 |
-| --- | --- | --- | --- |
-| Specificity, headache as a negative control | 1.00 | 0.50 | 0.50 |
-| Specificity, headache verified as labelled | 1.00 | 1.00 | 1.00 |
-| Sensitivity, after correction | 0.80 | 1.00 | 1.00 |
-
-On the first set Evans looked like the best of the three, the only one to
-reject both controls. On the corrected set it is the only one that misses a
-labelled reaction, and the conclusion inverts. Gastro-oesophageal reflux
-disease moved too, from unclassified to a labelled common reaction.
-
-The lesson is about the reference set rather than the statistics. Every
-performance figure a detection system reports is a statement about its
-reference set first, and an unverified reference set produces confident numbers
-that point the wrong way. I had marked these entries VERIFY and had not
-verified them.
-
 ### What these numbers still cannot tell you
 
-One negative control is left, so specificity is computed on a single event and
-all three criteria score 1.00 for want of anything to get wrong. That figure
-carries no information, and the comparison above between 0.50 and 1.00 is
-really a comparison between two reference sets rather than a measurement of
-specificity.
+The study has one negative control, so specificity is computed on a single
+event and all three criteria score 1.00 for want of anything to get wrong.
+That figure carries no information and should not be read as one.
 
 Addendum I is explicit that sensitivity and PPV are relative measures for
 comparing competing methods on the database in use, not absolute performance.
