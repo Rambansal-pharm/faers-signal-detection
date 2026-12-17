@@ -55,19 +55,37 @@ To analyse a different drug or different events, edit `R/config.R` and delete
 ## Repository layout
 
 ```
-R/config.R               Every study parameter in one place
-R/disproportionality.R   PRR, ROR, IC and χ² from first principles, with self-tests
-R/01_fetch.R             openFDA queries, caching, 2×2 assembly
-R/02_clean.R             Deduplication, suspect-drug filter, decision logging
-R/03_analysis.R          Disproportionality, cross-check, signal criteria
-R/04_figures.R           Forest plot, time series
-docs/report.md           The write-up
+run_all.R                 The whole pipeline in order
+R/config.R                Every study parameter in one place
+R/disproportionality.R    PRR, ROR, IC and χ² from first principles, with self-tests
+R/01_fetch.R              openFDA queries, caching, 2×2 assembly
+R/02_clean.R              Deduplication, suspect-drug filter, decision logging
+R/03_analysis.R           Disproportionality, cross-check, signal criteria
+R/04_figures.R            Forest plot, time series
+R/05_field_comparison.R   How far the drug-identifying field moves the denominator
+R/06_subgroups.R          SDRs by age band and region, and the masking check
+R/07_performance.R        Sensitivity and PPV against the reference set; DME flagging
+R/08_validation.R         An evidence worksheet per SDR, verdicts left blank
+R/tools/prepare_dme_list.R  Convert EMA's DME spreadsheet into the CSV the pipeline reads
+
+tests/test_disproportionality.R  The formulas against hand-worked values
+tests/test_against_pvda.R        The formulas against the pvda package
+tests/test_subgroups.R           The subgroup 2×2 and the performance metrics
+
+docs/report.md            The write-up
 docs/cleaning-decisions.md   What was done to the data and why
-docs/case-examples/      Ten public reports processed as ICSRs
-data/raw/                Cached API responses (not committed)
-data/processed/          Derived tables (committed; they are small)
-figures/                 Generated figures
+docs/case-examples/       Ten public reports processed as ICSRs
+docs/signal-validation/   Generated worksheets, one per SDR
+
+data/raw/                 Cached API responses (not committed)
+data/reference/           Reference set, and EMA's DME list once downloaded
+data/processed/           Derived tables (committed; they are small)
+figures/                  Generated figures
 ```
+
+The tests run inside `run_all.R`, and `tests/test_subgroups.R` runs before the
+subgroup step so a broken 2×2 stops the pipeline rather than producing numbers.
+On the run of 17 December 2026 all 22 of its assertions passed.
 
 ## Design decisions worth knowing about
 
