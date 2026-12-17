@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: Pharmacovigilance signal detection in FAERS
+message: If you use this code, please cite it as below.
+type: software
+authors:
+  - given-names: Ram
+    family-names: Bansal
+    email: rambansal725@gmail.com
+    affiliation: Coventry University
+repository-code: "https://github.com/Rambansal-pharm/faers-signal-detection"
+abstract: >-
+  Disproportionality analysis of spontaneous adverse event reports from the FDA
+  Adverse Event Reporting System (FAERS), computing the proportional reporting
+  ratio, reporting odds ratio and information component from published formulas
+  and applying three signal criteria side by side.
+keywords:
+  - pharmacovigilance
+  - signal detection
+  - disproportionality analysis
+  - FAERS
+  - openFDA
+license: MIT
+date-released: "2026-12-16"

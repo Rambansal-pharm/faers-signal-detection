@@ -1,24 +1,26 @@
 # Pharmacovigilance signal detection in FAERS
 
 Disproportionality analysis of spontaneous adverse event reports for a single
-drug, built from the FDA Adverse Event Reporting System (FAERS) via the public
-openFDA API.
+drug, built on the FDA Adverse Event Reporting System (FAERS) through the
+public openFDA API.
 
-Self-directed project, December 2026, not undertaken for an employer. All
-data is public, and no confidential case data appears anywhere in this
-repository.
+Ram Bansal, December 2026. MSc Pharmacology and Drug Discovery, Coventry
+University. I built this for myself rather than for an employer, to get
+hands-on with the statistics behind signal detection instead of only reading
+about them. Everything here is public data; no confidential case data appears
+anywhere in the repository.
 
-## What this does
+## What it does
 
-1. Queries openFDA for the counts needed to build a 2×2 contingency table for
-   each drug–event pair under investigation.
-2. Pulls a sample of record-level reports and cleans them, logging every
-   decision and how many records it removed.
-3. Computes the proportional reporting ratio (PRR), reporting odds ratio (ROR)
-   and information component (IC) with confidence intervals, two independent
-   ways.
-4. Applies three published signal criteria side by side and reports which fired.
-5. Produces a forest plot and a time series.
+The pipeline asks openFDA for the four counts behind a 2×2 contingency table
+for each drug–event pair, computes PRR, ROR and IC with confidence intervals,
+and reports which of three published signal criteria fired for each pair. It
+also pulls a sample of record-level reports to demonstrate cleaning, and draws
+a forest plot and a time series.
+
+I compute each measure twice, through two independent code paths, because the
+whole project is worthless if the arithmetic is wrong and a single
+implementation has nothing to disagree with.
 
 ## Why these measures
 
@@ -28,9 +30,12 @@ repository.
 | ROR | Odds of the event among this drug's reports vs all other drugs | Lower bound of 95% CI > 1 |
 | IC | log₂(observed / expected), with shrinkage towards zero for small counts | IC025 > 0 (WHO-UMC) |
 
-The three disagree on borderline pairs, which is why all three are reported.
-A pair flagged by one criterion is weaker evidence than a pair flagged by all
-three, and the report says which fired in each case.
+The three disagree on borderline pairs. That disagreement is informative, so
+I report all three rather than picking one: a pair flagged by a single
+criterion is weaker evidence than a pair flagged by all three, and the report
+names which fired in each case. Section 3.2 of the report shows what this
+looks like when it matters, on a negative control that two criteria flagged
+and the third correctly rejected.
 
 ## Running it
 
@@ -65,20 +70,22 @@ figures/                 Generated figures
 
 ## Design decisions worth knowing about
 
-The statistics run on four counts rather than four million records. openFDA
-returns counts directly through `count=` queries and `meta.results.total`, so
-the whole analysis takes a handful of requests. Record-level data is pulled
-only for the cleaning demonstration and the case narratives.
+My first instinct was to download reports and count them myself. That was
+wrong: the statistics need four numbers, not four million records, and openFDA
+returns them directly through `count=` queries and `meta.results.total`. The
+whole analysis now runs on a handful of requests. I pull record-level data only
+for the cleaning demonstration and the case narratives.
 
-The drug is identified by a normalised field. `patient.drug.medicinalproduct`
-is free text as the reporter typed it, mixing brand names, generics and
-misspellings, while `openfda.generic_name` is normalised by FDA against the
-drug label. Query the free-text field and the denominator comes out wrong in a
-way nothing in the output reveals.
+Which field identifies the drug turned out to matter more than anything else I
+decided. `patient.drug.medicinalproduct` is free text as the reporter typed it,
+mixing brand names, generics and misspellings; `openfda.generic_name` is
+normalised by FDA against the drug label. Query the free-text field and your
+denominator is wrong, with nothing in the output to tell you. It cost a tenfold
+error when I measured it, and `docs/cleaning-decisions.md` has the counts.
 
-Events with no plausible mechanism are analysed alongside the events of
-interest, as negative controls. If one of those flags, the denominator is
-wrong and nothing else in the output can be trusted.
+I analyse events with no plausible mechanism alongside the events of interest,
+as negative controls. They are there to fail. If one of them flags, my
+denominator is wrong and nothing else in the output can be trusted.
 
 The formulas are hand-written and checked against an independent
 implementation. `R/disproportionality.R` codes each measure from the published
