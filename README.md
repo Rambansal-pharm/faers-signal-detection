@@ -243,30 +243,64 @@ on a lower bound, at trivial effect size, is evidence about the criterion.
 
 ### Measured detection performance
 
-Run on 17 December 2026 against the reference set in
-`data/reference/reference_set.csv`: three labelled positives, two designed
-negative controls, and three events under investigation excluded as
-unclassified.
+Run against the reference set in `data/reference/reference_set.csv`, whose
+classifications were checked against the Ozempic SmPC (section 4.8, Table 1) on
+17 December 2026.
 
 | Algorithm | TP | FP | FN | TN | Sensitivity | PPV | Specificity |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Evans (PRR>=2, a>=3, chi2>=4) | 3 | 0 | 0 | 2 | 1.00 | 1.00 | 1.00 |
-| ROR lower bound > 1 | 3 | 1 | 0 | 1 | 1.00 | 0.75 | 0.50 |
-| IC025 > 0 | 3 | 1 | 0 | 1 | 1.00 | 0.75 | 0.50 |
+| Evans (PRR>=2, a>=3, chi2>=4) | 4 | 0 | 1 | 1 | 0.80 | 1.00 | 1.00 |
+| ROR lower bound > 1 | 5 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 |
+| IC025 > 0 | 5 | 0 | 0 | 1 | 1.00 | 1.00 | 1.00 |
 
-All three caught every labelled positive. Evans was the only one that rejected
-both negative controls; the single false positive under the other two is
-headache, which is the behaviour section 3.2 of the report describes in words.
-Having it as a specificity of 0.50 rather than an anecdote is the point of
-doing this.
+Evans misses one labelled reaction. Headache is listed in the SmPC as a common
+adverse reaction, and at a PRR of 1.42 it falls below the threshold of 2, so
+Evans rejects it while both confidence-bound criteria catch it. That is a false
+negative on a real reaction, not a success.
 
-Five scored events is a very small reference set, and Addendum I is explicit
-that these are relative measures for comparing competing methods rather than
-absolute performance. They rank the three thresholds on this database. They do
-not say the pipeline has a sensitivity of 1.
+Addendum I anticipates this. It advises raising the threshold on the ICSR count
+rather than on the statistic when you want to limit false positives, which is
+exactly the distinction here: Evans raises the statistic to PRR >= 2 and pays
+for it by missing reactions with modest effect sizes.
 
-Module IX reached Revision 2 on 26 November 2026, so anyone reading this should
-check the current revision rather than trust the summary above.
+### These numbers replaced an earlier set that was wrong
+
+The first version of this reference set classified headache as a negative
+control, on the reasoning that headache has no plausible mechanism and a high
+background rate. The SmPC says otherwise, and checking it changed the result
+completely.
+
+| | Evans | ROR | IC025 |
+| --- | --- | --- | --- |
+| Specificity, headache as a negative control | 1.00 | 0.50 | 0.50 |
+| Specificity, headache verified as labelled | 1.00 | 1.00 | 1.00 |
+| Sensitivity, after correction | 0.80 | 1.00 | 1.00 |
+
+On the first set Evans looked like the best of the three, the only one to
+reject both controls. On the corrected set it is the only one that misses a
+labelled reaction, and the conclusion inverts. Gastro-oesophageal reflux
+disease moved too, from unclassified to a labelled common reaction.
+
+The lesson is about the reference set rather than the statistics. Every
+performance figure a detection system reports is a statement about its
+reference set first, and an unverified reference set produces confident numbers
+that point the wrong way. I had marked these entries VERIFY and had not
+verified them.
+
+### What these numbers still cannot tell you
+
+One negative control is left, so specificity is computed on a single event and
+all three criteria score 1.00 for want of anything to get wrong. That figure
+carries no information, and the comparison above between 0.50 and 1.00 is
+really a comparison between two reference sets rather than a measurement of
+specificity.
+
+Addendum I is explicit that sensitivity and PPV are relative measures for
+comparing competing methods on the database in use, not absolute performance.
+With six scored events they rank the three thresholds here and do no more than
+that. Making this a real evaluation needs a reference set an order of magnitude
+larger, with negative controls chosen by checking the label first rather than
+by reasoning about mechanism, which is the mistake documented above.
 
 ## Limitations
 

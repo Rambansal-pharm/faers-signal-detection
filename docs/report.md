@@ -13,9 +13,10 @@ obstruction showed a reporting odds ratio of 7.60 (95% CI 7.19–8.03) and
 pancreatitis 6.43 (6.13–6.74), both flagged by all three signal criteria
 applied. These associations are already on the label, so the finding validates
 the method rather than discovering anything. The methodological result is
-more useful: headache, included as a negative control, was flagged by the ROR
-criterion on 3,150 reports at an ROR of only 1.44, which shows how the
-confidence-interval criterion behaves once sample sizes get large.
+more useful: headache was flagged by the ROR and IC criteria on 3,150 reports
+at an ROR of only 1.44 and rejected by Evans, whose PRR threshold of 2 it falls
+under. Headache is a labelled common reaction for this drug, so Evans missed a
+real one. Section 3.2 sets out how I got that backwards at first.
 
 ---
 
@@ -130,16 +131,28 @@ IC025 below zero, and a χ² of 3.1 under the threshold. No criterion fired. Tha
 is the evidence the denominator is sound, and without it nothing else in the
 table could be trusted.
 
-Headache did not behave. It fired two of three criteria on an ROR of just 1.44.
-Sample size explains it: with 3,150 observed reports the confidence interval
-narrows to 1.38–1.49 and excludes 1 comfortably. The ROR criterion asks only
-whether disproportionality is statistically distinguishable from none, and at
-this scale almost anything is. Evans rejected it correctly, because a PRR of
-1.42 sits below the threshold of 2 however precisely it is estimated.
+Headache fired two of three criteria on an ROR of just 1.44, with 3,150
+observed reports narrowing the confidence interval to 1.38–1.49 so that it
+excludes 1 comfortably. Evans rejected it, because a PRR of 1.42 sits below the
+threshold of 2 however precisely it is estimated.
 
-That is the practical argument against relying on one criterion. A screening
-pipeline running the ROR criterion alone would flag headache with semaglutide
-and generate review work over a pattern of no clinical interest.
+An earlier version of this report called headache a negative control and read
+that rejection as Evans working correctly. That was wrong, and the error was
+mine: I chose headache as a control by reasoning that it has no plausible
+mechanism and a high background rate, without checking the label. The Ozempic
+SmPC lists headache in section 4.8 as a common adverse reaction. It is a
+labelled reaction, so the two criteria that flagged it were right and Evans
+missed it.
+
+The corrected reading is the opposite of the original one. A PRR threshold of 2
+is a blunt instrument against a real reaction whose effect size is genuinely
+modest, and GVP Module IX Addendum I says as much when it advises raising the
+threshold on the ICSR count rather than on the statistic. Evans buys its
+specificity by missing reactions like this one.
+
+Road traffic accident is now the only negative control left in the study, which
+is too few to say anything about specificity. Section 3.2 of a future version
+should use controls chosen by checking the label first.
 
 ### 3.3 Reporting over time
 
