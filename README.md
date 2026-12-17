@@ -31,7 +31,8 @@ implementation has nothing to disagree with.
 | IC | log₂(observed / expected), with shrinkage towards zero for small counts | IC025 > 0 (WHO-UMC) |
 
 The three disagree on borderline pairs. That disagreement is informative, so
-I report all three rather than picking one: a pair flagged by a single
+I report all three rather than picking one (the Addendum I guidance below says
+the same): a pair flagged by a single
 criterion is weaker evidence than a pair flagged by all three, and the report
 names which fired in each case. Section 3.2 of the report shows what this
 looks like when it matters, on a negative control that two criteria flagged
@@ -108,6 +109,62 @@ An earlier attempt passed pvda the semaglutide records alone; with a single
 drug there is no background, and every comparison returned NA. That empty
 output is kept at `data/processed/crosscheck.csv` as a record of the failure.
 
+## Where this sits in the regulatory framework
+
+The EU framework for this work is GVP Module IX (Signal management), with the
+statistics in its Addendum I, *Methodological aspects of signal detection from
+spontaneous reports of suspected adverse reactions*. FAERS is a US database
+and GVP is the European guidance, so the regulatory route differs, but the
+methods are common to both. The disproportionality measure EudraVigilance
+itself implements is the PRR.
+
+One piece of terminology matters more than the rest. What this pipeline
+produces are not signals. Addendum I calls them **signals of disproportionate
+reporting (SDRs)**: a drug–event combination whose statistic has crossed a
+threshold set by a signal detection algorithm. The regulatory vocabulary keeps
+SDR separate from *signal* precisely because a disproportionality result may
+reflect reporting behaviour rather than a safety issue, and becoming a signal
+requires validation against the clinical evidence. Every "flagged" pair in this
+repository is an SDR. None of them is a validated signal, and nothing here
+performs signal validation.
+
+The thresholds in `R/config.R` are the ones EU practice uses. Evans criteria,
+N ≥ 3 with PRR ≥ 2 and χ² ≥ 4, are a signal detection algorithm in Addendum I's
+sense, and the ROR and IC criteria apply the lower confidence bound instead of
+the point estimate, which the guideline notes is the usual approach. Reporting
+all three side by side follows its recommendation that a system integrate
+several methods rather than rely on one.
+
+Addendum I also names several things this project runs into. Changes in
+reporting frequency can come from duplicated ICSRs, from stimulated reporting,
+or from publicity around unfounded safety concerns, none of which reflect a new
+safety issue; figure 2 and the deduplication step exist because of the first
+two, and the reflux timeline is a picture of the third.
+
+### What this does not do
+
+Against Addendum I, the gaps are specific rather than general:
+
+- No subgroup analysis. The guideline reports that subgrouping consistently
+  outperformed stratification, with age and reporting region the most promising
+  variables, and recommends separate paediatric and geriatric analyses with
+  lower count thresholds. This pipeline analyses the whole database only, so it
+  is open to masking, which the guideline describes as what happens to an SDR
+  that subgrouping would have exposed.
+- No designated medical events list. Addendum I expects such events to be
+  flagged for clinical review irrespective of any statistical method. Here
+  nothing is flagged except by statistics.
+- No performance evaluation. Addendum I measures a detection system by
+  sensitivity, positive predictive value and time to SDR against a reference
+  set of known adverse reactions, assessed on the database actually in use. The
+  negative controls here are a weaker, home-made substitute: they catch a broken
+  denominator, which is not the same as knowing the system's sensitivity.
+- No signal validation. That step is clinical review of the cases behind an
+  SDR, and it is the point at which an SDR may become a signal.
+
+Module IX reached Revision 2 on 26 November 2026, so anyone reading this should
+check the current revision rather than trust the summary above.
+
 ## Limitations
 
 These decide what the output can mean, so they belong with the method rather
@@ -136,6 +193,12 @@ and settles nothing by itself.
 
 ## Sources
 
+- [GVP Module IX – Signal management](https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-good-pharmacovigilance-practices-gvp-module-ix-signal-management-rev-1_en.pdf)
+  (Rev 2 came into force 26 November 2026; check for the current revision)
+- [GVP Module IX Addendum I – Methodological aspects of signal detection from
+  spontaneous reports of suspected adverse reactions](https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-good-pharmacovigilance-practices-gvp-module-ix-addendum-i-methodological-aspects-signal-detection-spontaneous-reports-suspected-adverse-reactions_en.pdf)
+- CIOMS Working Group VIII. *Practical aspects of signal detection in
+  pharmacovigilance.* Geneva: CIOMS, 2010.
 - [openFDA drug adverse event API](https://open.fda.gov/apis/drug/event/)
 - [pvda: disproportionality functions for pharmacovigilance (CRAN)](https://cran.r-project.org/web/packages/pvda/index.html)
 - Evans SJW, Waller PC, Davis S. Use of proportional reporting ratios for signal
