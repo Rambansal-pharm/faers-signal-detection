@@ -146,6 +146,12 @@ generate review work for a pattern of no clinical interest.
 
 ![Quarterly report counts](../figures/fig2_reports_over_time.png)
 
+The timeline plots gastrooesophageal reflux rather than gastroparesis, the
+event of primary interest. Gastroparesis has only 6 co-reported cases in the
+whole window, which cannot support a trend line; reflux, at 868 reports
+spanning June 2018 to June 2026, shows the class-wide reporting pattern that
+the gastroparesis count is embedded in.
+
 Reports of reflux with semaglutide are negligible before 2019, rise steadily
 from 2021 and accelerate sharply from 2023. The trajectory tracks the drug's
 move into weight management and the publicity that followed, not a change in the
@@ -154,6 +160,29 @@ product. The final quarters are incomplete because of the openFDA data lag.
 This matters directly for interpreting the table above. A substantial part of
 the disproportionality may reflect how intensively this drug class has been
 reported on, rather than how often these events occur in treated patients.
+
+### 3.5 Reporter type
+
+In the 300-report sample, consumers outnumbered health professionals roughly
+three to one across every event:
+
+| Event | Consumer | Health professional | Consumer share |
+| --- | --- | --- | --- |
+| Gastrooesophageal reflux | 184 | 62 | 75% |
+| Nausea | 78 | 27 | 74% |
+| Vomiting | 50 | 15 | 77% |
+| Headache | 16 | 7 | 70% |
+| Pancreatitis | 2 | 0 | 100% |
+
+The ratio is stable across events, which is the useful part: if consumer
+reporting were inflating one event specifically, its share would stand out.
+It does not. What the consumer predominance does affect is diagnostic
+certainty across the board, and it is consistent with a drug that reached a
+very large self-identifying patient population through weight management.
+
+This is computed from the sample, not the full database, so it is indicative
+rather than definitive. Pancreatitis has too few sampled reports to support
+any reading at all.
 
 ## 4. Discussion
 
