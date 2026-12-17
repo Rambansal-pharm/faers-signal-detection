@@ -1,0 +1,9 @@
+event,status,source
+NAUSEA,positive,"Labelled very common adverse reaction for GLP-1 receptor agonists. VERIFY against the current SmPC before relying on this."
+VOMITING,positive,"Labelled very common adverse reaction for GLP-1 receptor agonists. VERIFY against the current SmPC before relying on this."
+PANCREATITIS,positive,"Labelled warning for GLP-1 receptor agonists. VERIFY against the current SmPC before relying on this."
+HEADACHE,negative,"Designed negative control: no plausible mechanism, high background prevalence."
+ROAD TRAFFIC ACCIDENT,negative,"Designed negative control: no plausible mechanism."
+GASTROOESOPHAGEAL REFLUX DISEASE,unclassified,"Plausible class effect but not treated as established here."
+GASTROPARESIS,unclassified,"The event under investigation. Cannot be scored without circularity."
+INTESTINAL OBSTRUCTION,unclassified,"Under investigation alongside gastroparesis. Not scored."
