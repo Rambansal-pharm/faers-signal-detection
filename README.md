@@ -145,22 +145,46 @@ two, and the reflux timeline is a picture of the third.
 
 Against Addendum I, the gaps are specific rather than general:
 
-- No subgroup analysis. The guideline reports that subgrouping consistently
-  outperformed stratification, with age and reporting region the most promising
-  variables, and recommends separate paediatric and geriatric analyses with
-  lower count thresholds. This pipeline analyses the whole database only, so it
-  is open to masking, which the guideline describes as what happens to an SDR
-  that subgrouping would have exposed.
-- No designated medical events list. Addendum I expects such events to be
-  flagged for clinical review irrespective of any statistical method. Here
-  nothing is flagged except by statistics.
-- No performance evaluation. Addendum I measures a detection system by
-  sensitivity, positive predictive value and time to SDR against a reference
-  set of known adverse reactions, assessed on the database actually in use. The
-  negative controls here are a weaker, home-made substitute: they catch a broken
-  denominator, which is not the same as knowing the system's sensitivity.
-- No signal validation. That step is clinical review of the cases behind an
-  SDR, and it is the point at which an SDR may become a signal.
+- Subgroup analysis by age and reporting region is in `R/06_subgroups.R`,
+  with the lower paediatric count threshold and a masking check against the
+  whole-database result. It needs the API, so it runs only on a machine that
+  can reach openFDA.
+- Designated medical events are flagged by `R/07_performance.R` when EMA's list
+  is present at `data/reference/dme_list.csv`. The list is maintained upstream
+  and is not committed here, so until it is downloaded the step is skipped and
+  says so, and this repository makes no claim to have screened for DMEs.
+- Time to SDR is not computed. Addendum I measures a detection system by
+  sensitivity, positive predictive value and time to SDR; the first two are now
+  in `R/07_performance.R` and the third is not, because it needs cumulative
+  counts quarter by quarter.
+- Signal validation remains a human step, which is the correct outcome rather
+  than a gap to close in code. `R/08_validation.R` assembles the evidence for
+  each SDR into a worksheet under `docs/signal-validation/` and leaves every
+  judgement field blank. Nothing in this repository is a validated signal.
+
+### Measured detection performance
+
+Run on 17 December 2026 against the reference set in
+`data/reference/reference_set.csv`: three labelled positives, two designed
+negative controls, and three events under investigation excluded as
+unclassified.
+
+| Algorithm | TP | FP | FN | TN | Sensitivity | PPV | Specificity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Evans (PRR>=2, a>=3, chi2>=4) | 3 | 0 | 0 | 2 | 1.00 | 1.00 | 1.00 |
+| ROR lower bound > 1 | 3 | 1 | 0 | 1 | 1.00 | 0.75 | 0.50 |
+| IC025 > 0 | 3 | 1 | 0 | 1 | 1.00 | 0.75 | 0.50 |
+
+All three caught every labelled positive. Evans was the only one that rejected
+both negative controls; the single false positive under the other two is
+headache, which is the behaviour section 3.2 of the report describes in words.
+Having it as a specificity of 0.50 rather than an anecdote is the point of
+doing this.
+
+Five scored events is a very small reference set, and Addendum I is explicit
+that these are relative measures for comparing competing methods rather than
+absolute performance. They rank the three thresholds on this database. They do
+not say the pipeline has a sensitivity of 1.
 
 Module IX reached Revision 2 on 26 November 2026, so anyone reading this should
 check the current revision rather than trust the summary above.

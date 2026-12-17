@@ -10,6 +10,15 @@ source("R/disproportionality.R")
 
 pass <- 0L; fail <- 0L
 check <- function(label, got, want, tol = 1e-9) {
+  # Guard against a NULL or empty `got`, which is what a mistyped list
+  # accessor produces. Without this it reports a bare FAIL and hides the cause.
+  if (is.null(got) || length(got) != 1L) {
+    fail <<- fail + 1L
+    message(sprintf("  FAIL  %s", label))
+    message(sprintf("        got %s of length %d - check the accessor",
+                    if (is.null(got)) "NULL" else class(got)[1], length(got)))
+    return(invisible(NULL))
+  }
   ok <- if (is.logical(want)) identical(got, want) else
           (!is.na(got) && abs(got - want) < tol)
   if (ok) pass <<- pass + 1L else fail <<- fail + 1L
@@ -34,8 +43,9 @@ for (p in list(c(100000, 500, 2000, 50), c(20701041, 73203, 180, 6), c(5000, 10,
 message("\n-- d from the database total inflates the estimate --")
 right <- cells(100000, 500, 2000, 50)
 wrong <- cells(20701041, 500, 2000, 50)
-prr_right <- prr(right$a, right$b, right$c, right$d)$prr
-prr_wrong <- prr(wrong$a, wrong$b, wrong$c, wrong$d)$prr
+# prr() returns list(estimate, lower, upper) - the point estimate is $estimate.
+prr_right <- prr(right$a, right$b, right$c, right$d)$estimate
+prr_wrong <- prr(wrong$a, wrong$b, wrong$c, wrong$d)$estimate
 message(sprintf("        subgroup total: PRR %.3f | database total: PRR %.3f",
                 prr_right, prr_wrong))
 check("database-total PRR is inflated", prr_wrong > prr_right * 1.5, TRUE)
