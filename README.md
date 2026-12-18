@@ -35,6 +35,14 @@ of mistakes:
 Both are written up in [docs/results-and-performance.md](docs/results-and-performance.md),
 including what I got wrong and how I found out.
 
+## Results & Skills
+
+- Disproportionality analysis of semaglutide reports in FAERS (about 20.7 million reports) using openFDA, applying PRR (Evans criteria), ROR and IC measures.
+- Gastrointestinal events were reported far more often with semaglutide than other drugs; intestinal obstruction was highest at about 7.5 times the expected rate, with pancreatitis close behind — both already labelled, supporting that the method works.
+- Used negative-control events and subgroup analysis to test false positives, including identifying that headache was not a valid control because it is a labelled common side effect.
+- Hand-implemented PRR, ROR and IC formulas in R and validated them against the pvda package (WHO Uppsala Monitoring Centre), agreeing within 0.003.
+- Skills demonstrated: R programming, openFDA API integration with response caching, data cleaning with documented decisions, pharmacovigilance signal detection, validation, and a reproducible single-command pipeline (`Rscript run_all.R`).
+
 ## Running it
 
 ```r
